@@ -1,0 +1,1850 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="en" data-theme="dark" data-contrast="normal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <title>Dashboard · SIGHTWAY</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+  <style>
+/* ---------- Tokens ---------- */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d10;
+  --surface: #15191f;
+  --text: #f5f7fa;
+  --muted: #b8c0cc;
+  --line: #6b7585;
+  --accent: #ffd23f;
+  --on-accent: #111111;
+  --danger: #ff8a80;
+  --on-danger: #1a0000;
+  --focus: #7cc4ff;
+  --border: 1px;
+  --radius: 16px;
+  --tap: 3.5rem;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --text: #121418;
+  --muted: #454c57;
+  --line: #727a87;
+  --accent: #1d3fbb;
+  --on-accent: #ffffff;
+  --danger: #a30f0f;
+  --on-danger: #ffffff;
+  --focus: #b34700;
+}
+:root[data-contrast="high"] {
+  --bg: #000; --surface: #000; --text: #fff; --muted: #fff; --line: #fff;
+  --accent: #ffff00; --on-accent: #000; --danger: #ff9c9c; --on-danger: #000;
+  --focus: #00ffff; --border: 3px;
+}
+:root[data-theme="light"][data-contrast="high"] {
+  --bg: #fff; --surface: #fff; --text: #000; --muted: #000; --line: #000;
+  --accent: #00008b; --on-accent: #fff; --danger: #8b0000; --on-danger: #fff;
+  --focus: #a000a0;
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-bottom: 11rem; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 1.125rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+h1 { font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; margin: 0 0 1.25rem; }
+h2 { font-size: 1.35rem; line-height: 1.25; margin: 2rem 0 0.75rem; }
+a { color: inherit; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+main:focus { outline: none; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; margin: 0;
+}
+.skip-link { position: absolute; left: 1rem; top: -6rem; z-index: 10; padding: 1rem; background: var(--accent); color: var(--on-accent); }
+.skip-link:focus { top: 1rem; }
+
+/* ---------- Layout ---------- */
+.topbar, main { width: 100%; max-width: 42rem; margin-inline: auto; padding-inline: 1rem; }
+.topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; padding-block: 0.75rem; }
+.brand { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 800; letter-spacing: 0.18em; text-decoration: none; }
+main { padding-top: 1rem; padding-bottom: 12rem; }
+
+/* ---------- Controls ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; text-align: center;
+  min-height: var(--tap); padding: 0.75rem 1.25rem;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-danger { background: var(--danger); border-color: var(--danger); color: var(--on-danger); }
+.btn-quiet { font-size: 1rem; }
+.btn-xl { width: 100%; min-height: 4.5rem; font-size: 1.3rem; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 1; border-style: dashed; background: var(--surface); color: var(--muted); cursor: not-allowed; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.actions > .btn { flex: 1 1 12rem; }
+.stack { display: grid; gap: 0.75rem; }
+.textlink { display: inline-flex; align-items: center; min-height: var(--tap); }
+
+label { display: block; font-weight: 700; margin: 1rem 0 0.35rem; }
+input[type="search"], input[type="tel"], textarea {
+  width: 100%; min-height: var(--tap); padding: 0.75rem 1rem; margin-bottom: 0.25rem;
+  border: 2px solid var(--line); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font: inherit;
+}
+fieldset { border: var(--border) solid var(--line); border-radius: var(--radius); padding: 0.5rem 1rem; margin: 0 0 1rem; }
+legend { font-weight: 700; padding-inline: 0.35rem; }
+.check { display: flex; align-items: center; gap: 0.85rem; min-height: var(--tap); margin: 0; font-weight: 500; cursor: pointer; }
+.check input { width: 1.75rem; height: 1.75rem; flex: none; accent-color: var(--accent); }
+.hint { color: var(--muted); font-size: 1rem; margin: 0.35rem 0 1rem; }
+
+/* ---------- Content ---------- */
+.summary { margin: 1.25rem 0; border-block: var(--border) solid var(--line); }
+.summary div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; padding-block: 0.8rem; }
+.summary div + div { border-top: var(--border) solid var(--line); }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; font-weight: 700; }
+
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+.tile {
+  display: flex; flex-direction: column; justify-content: flex-end; gap: 0.25rem;
+  height: 100%; min-height: 7.5rem; padding: 1rem;
+  border: var(--border) solid var(--line); border-radius: var(--radius);
+  background: var(--surface); text-decoration: none;
+}
+.tile strong { font-size: 1.25rem; }
+.tile span { color: var(--muted); font-size: 1rem; line-height: 1.35; }
+.tile-danger { border: 3px solid var(--danger); }
+
+.list { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.75rem; }
+.list .btn { width: 100%; justify-content: flex-start; text-align: left; flex-direction: column; align-items: flex-start; }
+.btn small { font-weight: 400; font-size: 1rem; }
+.card { padding: 1rem; border: var(--border) solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.card h2 { margin: 0 0 0.35rem; font-size: 1.2rem; }
+.card p { margin: 0.25rem 0; }
+.steps { counter-reset: step; }
+.steps li { counter-increment: step; }
+.steps li::before { content: "Step " counter(step); display: block; color: var(--muted); font-size: 1rem; }
+
+.notice { padding: 0.9rem 1rem; border-left: 6px solid var(--accent); background: var(--surface); }
+
+/* ---------- Loading / empty / error ---------- */
+.state:not(:empty) { margin: 1rem 0; padding: 1rem; border: 2px dashed var(--line); border-radius: var(--radius); }
+.state[data-kind="error"] { border: 3px solid var(--danger); }
+.state[data-kind="success"] { border-style: solid; }
+.state p { margin: 0; }
+.state .btn { margin-top: 0.75rem; }
+.state[data-kind="loading"] p::before {
+  content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: 0.6rem;
+  border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin 0.8s linear infinite; vertical-align: -0.15rem;
+}
+@keyframes spin { to { transform: rotate(1turn); } }
+
+.map { height: 20rem; position: relative; z-index: 0; display: grid; place-items: center; padding: 1rem; text-align: center; color: var(--muted); border: 2px dashed var(--line); border-radius: var(--radius); }
+
+/* ---------- Bottom navigation ---------- */
+.tabbar { position: fixed; inset: auto 0 0 0; background: var(--surface); border-top: 2px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+.tabbar ul { list-style: none; margin: 0 auto; padding: 0.35rem; max-width: 42rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; }
+.tabbar a { display: flex; align-items: center; justify-content: center; min-height: var(--tap); border: 2px solid transparent; border-radius: 12px; font-size: 1rem; font-weight: 600; text-decoration: none; }
+.tabbar a[aria-current="page"] { background: var(--accent); color: var(--on-accent); text-decoration: underline; }
+.tabbar a.sos { border-color: var(--danger); font-weight: 800; }
+.tabbar a.sos[aria-current="page"] { background: var(--danger); color: var(--on-danger); }
+
+dialog { width: min(32rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: 1.25rem; background: var(--surface); color: var(--text); border: 2px solid var(--line); border-radius: var(--radius); }
+dialog::backdrop { background: rgb(0 0 0 / 0.7); }
+dialog h2 { margin-top: 0; }
+
+@media (min-width: 40rem) {
+  .tabbar ul { grid-template-columns: repeat(6, 1fr); }
+  main { padding-bottom: 8rem; }
+  html { scroll-padding-bottom: 7rem; }
+}
+/* Short or zoomed viewports: stop the bar covering content */
+@media (max-height: 30rem) {
+  .tabbar { position: static; }
+  main { padding-bottom: 2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .state[data-kind="loading"] p::before { animation: none; } }
+@media (forced-colors: active) {
+  .tabbar a[aria-current="page"] { border-color: Highlight; }
+}
+
+/* ---------- Leaflet ---------- */
+.map.leaflet-container { display: block; padding: 0; text-align: left; font: inherit; border-style: solid; }
+.map.leaflet-container:focus-visible { outline: 4px solid var(--focus); }
+.map .leaflet-bar a { width: 3rem; height: 3rem; line-height: 3rem; font-size: 1.5rem; color: #000; }
+.map .leaflet-control-attribution { font-size: 0.8rem; color: #222; }
+.map .leaflet-control-attribution a { color: #003a99; }
+.map .leaflet-tooltip { color: #000; font-size: 1rem; }
+
+/* ---------- Hazards ---------- */
+select { width: 100%; min-height: var(--tap); padding: 0.5rem 1rem; border: 2px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text); font: inherit; }
+summary { min-height: var(--tap); padding-block: 0.75rem; font-weight: 700; cursor: pointer; }
+.hazard h3 { margin: 0 0 0.35rem; font-size: 1.2rem; line-height: 1.3; }
+.hazard { border-width: 3px; }
+.hazard-unverified { border-style: dashed; }
+.hazard-resolved, .hazard-expired { border-style: dotted; }
+.hazard-demo, .demo-banner { border: 4px double var(--accent); }
+.demo-banner { padding: 1rem; }
+
+/* Map pins sit on light tiles, so they keep fixed colours in every theme. */
+.hazard-pin { display: grid; place-items: center; background: #fff; color: #000; border: 4px solid #000; border-radius: 50%; font: 800 1.3rem system-ui, sans-serif; }
+.hazard-pin-verified { background: #ffd23f; }
+.hazard-pin-unverified { border-style: dashed; }
+.hazard-pin-resolved, .hazard-pin-expired { background: #d9d9d9; border-style: dotted; }
+.hazard-pin-demo { border-radius: 4px; border-style: double; border-width: 6px; font-size: 0.65rem; }
+
+#map-block.picking .map::after { content: "+"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none; font: 700 3rem/1 system-ui, sans-serif; color: #000; text-shadow: 0 0 4px #fff, 0 0 4px #fff; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="topbar">
+    <a class="brand" href="#/dashboard">SIGHTWAY</a>
+    <button type="button" class="btn btn-quiet" id="settings-open" aria-haspopup="dialog">Display &amp; voice</button>
+  </header>
+
+  <main id="main" tabindex="-1">
+
+    <!-- Dashboard -->
+    <section class="screen" data-screen="dashboard" data-title="Dashboard" aria-labelledby="h-dashboard">
+      <h1 id="h-dashboard" tabindex="-1">Where to?</h1>
+      <a class="btn btn-primary btn-xl" href="#/search">Search destination</a>
+
+      <dl class="summary">
+        <div><dt>Destination</dt><dd id="dash-destination">Not selected</dd></div>
+        <div><dt>Location</dt><dd id="dash-location">Not requested</dd></div>
+        <div><dt>Route</dt><dd id="dash-route">None planned</dd></div>
+      </dl>
+
+      <ul class="tiles">
+        <li><a class="tile" href="#/route"><strong>Plan route</strong><span>Steps and options</span></a></li>
+        <li><a class="tile" href="#/hazards"><strong>Hazards</strong><span>Reports along your way</span></a></li>
+        <li><a class="tile" href="#/location"><strong>My location</strong><span>Check where you are</span></a></li>
+        <li><a class="tile tile-danger" href="#/emergency"><strong>Emergency</strong><span>Call or share location</span></a></li>
+      </ul>
+    </section>
+
+    <!-- Search -->
+    <section class="screen" data-screen="search" data-title="Destination search" aria-labelledby="h-search" hidden>
+      <h1 id="h-search" tabindex="-1">Find a destination</h1>
+      <form id="search-form" role="search" novalidate>
+        <label for="search-input">Place name or address</label>
+        <input id="search-input" name="q" type="search" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint">
+        <p id="search-hint" class="hint">Type, or use your keyboard’s dictation key.</p>
+        <div class="actions">
+          <button type="submit" class="btn btn-primary">Search</button>
+          <button type="button" class="btn" id="search-voice" hidden>Speak destination</button>
+        </div>
+      </form>
+      <div id="search-state" class="state"></div>
+      <ul id="search-results" class="list" aria-label="Search results"></ul>
+      <p class="hint">Search data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</p>
+    </section>
+
+    <!-- Route -->
+    <section class="screen" data-screen="route" data-title="Route planning" aria-labelledby="h-route" hidden>
+      <h1 id="h-route" tabindex="-1">Plan your route</h1>
+      <form id="route-form" novalidate>
+        <dl class="summary">
+          <div><dt>From</dt><dd id="route-from">Current location (not yet found)</dd></div>
+          <div><dt>To</dt><dd id="route-to">Not selected</dd></div>
+        </dl>
+        <p><a href="#/search" class="textlink">Change destination</a></p>
+        <fieldset>
+          <legend>Preferences</legend>
+          <label class="check"><input type="checkbox" name="stepFree"> Avoid mapped steps</label>
+        </fieldset>
+        <button type="submit" class="btn btn-primary btn-xl">Get route</button>
+      </form>
+      <p class="notice">Routes are calculated automatically from map data. They are not checked for safety or accessibility. Directions do not update as you walk.</p>
+      <div id="route-state" class="state"></div>
+      <div id="route-result" hidden>
+        <h2 id="route-summary"></h2>
+        <p id="route-hazards" class="notice"></p>
+        <p><a href="#/hazards" class="textlink">View hazard details</a></p>
+        <button type="button" class="btn" id="route-read">Read all steps aloud</button>
+        <ol id="route-steps" class="list steps"></ol>
+      </div>
+      <div id="map-slot-route"></div>
+    </section>
+
+    <!-- Hazards -->
+    <section class="screen" data-screen="hazards" data-title="Hazard information" aria-labelledby="h-hazards" hidden>
+      <h1 id="h-hazards" tabindex="-1">Hazard information</h1>
+      <p class="notice">Reports are incomplete and can be wrong or out of date. No report does not mean a path is safe.</p>
+      <p id="demo-banner" class="demo-banner" hidden><strong>DEMO DATA.</strong> Everything listed is fictional. Real reports are hidden.</p>
+      <button type="button" class="btn btn-primary btn-xl" id="hazards-refresh">Check for hazards</button>
+      <label class="check"><input type="checkbox" id="hazards-demo" autocomplete="off"> Show demo data (fictional)</label>
+      <div id="hazards-state" class="state"></div>
+      <div id="hazards-list"></div>
+
+      <details id="report">
+        <summary>Report a hazard</summary>
+        <form id="report-form" novalidate>
+          <label for="report-category">Category</label>
+          <select id="report-category" required><option value="">Choose a category</option></select>
+          <label for="report-description">What is there?</label>
+          <textarea id="report-description" rows="3" maxlength="500" required aria-describedby="report-hint"></textarea>
+          <p id="report-hint" class="hint">Others will see your description and the location. Do not include names or personal details.</p>
+          <fieldset>
+            <legend>Location of the hazard</legend>
+            <label class="check"><input type="radio" name="method" value="gps" checked> Where I am now</label>
+            <label class="check"><input type="radio" name="method" value="map"> The centre of the map below</label>
+          </fieldset>
+          <button type="submit" class="btn btn-primary btn-xl" id="report-submit">Send report</button>
+          <div id="report-state" class="state"></div>
+        </form>
+      </details>
+      <div id="map-slot-hazards"></div>
+    </section>
+
+    <!-- Location -->
+    <section class="screen" data-screen="location" data-title="Current location" aria-labelledby="h-location" hidden>
+      <h1 id="h-location" tabindex="-1">Current location</h1>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="locate">Find my location</button>
+        <button type="button" class="btn" id="location-read" disabled>Read aloud</button>
+      </div>
+      <div id="location-state" class="state"></div>
+      <dl class="summary" id="location-details" hidden>
+        <div><dt>Latitude</dt><dd id="loc-lat"></dd></div>
+        <div><dt>Longitude</dt><dd id="loc-lng"></dd></div>
+        <div><dt>Accuracy</dt><dd id="loc-acc"></dd></div>
+        <div><dt>Updated</dt><dd id="loc-time"></dd></div>
+      </dl>
+      <div id="map-slot-location">
+        <div id="map-block">
+          <h2>Map</h2>
+          <p class="hint">With the map focused, use arrow keys to move and plus or minus to zoom.</p>
+          <div id="map" class="map" role="region" aria-label="Map">
+            <p>Map not loaded. Details are given as text.</p>
+          </div>
+          <p id="map-warning" class="notice" hidden>Some map images could not load. Text directions are not affected.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Emergency -->
+    <section class="screen" data-screen="emergency" data-title="Emergency assistance" aria-labelledby="h-emergency" hidden>
+      <h1 id="h-emergency" tabindex="-1">Emergency assistance</h1>
+      <p class="notice">SIGHTWAY does not contact anyone automatically.</p>
+      <div id="call-links" class="stack"></div>
+
+      <h2>Share your location</h2>
+      <button type="button" class="btn btn-xl" id="share-location">Get and share my location</button>
+      <div id="share-state" class="state"></div>
+      <div id="share-fallback" hidden>
+        <label for="share-text">Your location message</label>
+        <textarea id="share-text" rows="4" readonly></textarea>
+      </div>
+
+      <h2>Your emergency numbers</h2>
+      <form id="contacts-form" novalidate>
+        <label for="number-emergency">Local emergency number</label>
+        <input id="number-emergency" type="tel" inputmode="tel" autocomplete="off" aria-describedby="numbers-hint">
+        <label for="number-contact">Trusted contact’s phone number</label>
+        <input id="number-contact" type="tel" inputmode="tel" autocomplete="tel" aria-describedby="numbers-hint">
+        <p id="numbers-hint" class="hint">Saved only on this device. Check the emergency number for the country you are in.</p>
+        <button type="submit" class="btn">Save numbers</button>
+        <div id="contacts-state" class="state"></div>
+      </form>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <ul>
+      <li><a href="#/dashboard" data-nav="dashboard">Home</a></li>
+      <li><a href="#/search" data-nav="search">Search</a></li>
+      <li><a href="#/route" data-nav="route">Route</a></li>
+      <li><a href="#/hazards" data-nav="hazards">Hazards</a></li>
+      <li><a href="#/location" data-nav="location">Location</a></li>
+      <li><a href="#/emergency" data-nav="emergency" class="sos">SOS</a></li>
+    </ul>
+  </nav>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog">
+      <h2 id="settings-title">Display &amp; voice</h2>
+      <fieldset id="theme-group">
+        <legend>Theme</legend>
+        <label class="check"><input type="radio" name="theme" value="dark"> Dark</label>
+        <label class="check"><input type="radio" name="theme" value="light"> Light</label>
+      </fieldset>
+      <label class="check"><input type="checkbox" id="pref-contrast"> High contrast</label>
+      <label class="check"><input type="checkbox" id="pref-speech"> Speak updates aloud</label>
+      <p class="hint">Leave “Speak updates” off if you use a screen reader, to avoid hearing everything twice.</p>
+      <button type="submit" class="btn btn-primary btn-xl">Done</button>
+    </form>
+  </dialog>
+
+  <!-- Persistent live regions: present at load so announcements are reliable -->
+  <p id="live-polite" class="visually-hidden" role="status" aria-live="polite"></p>
+  <p id="live-assertive" class="visually-hidden" role="alert"></p>
+
+  <noscript><p class="notice">SIGHTWAY needs JavaScript.</p></noscript>
+  <!-- Leaflet (classic deferred script) runs before the inline module below. If it fails, only the map is lost. -->
+  <script defer src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+  <script type="module">
+  /* ===== js/core/store.js ===== */
+  const mod_core_store = (() => {
+  // Shared app state plus safe persistence. Screens never talk to each other directly.
+  const state = { position: null, destination: null, route: null, hazardCheck: { phase: 'idle' } };
+  const listeners = new Set();
+
+  const getState = () => ({ ...state });
+
+  function setState(patch) {
+    Object.assign(state, patch);
+    listeners.forEach((fn) => fn(getState()));
+  }
+
+  function subscribe(fn) {
+    listeners.add(fn);
+    fn(getState());
+    return () => listeners.delete(fn);
+  }
+
+  function load(key, fallback) {
+    try {
+      const raw = localStorage.getItem(`sightway:${key}`);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  /** Returns false when the browser refuses storage, so the UI can say so. */
+  function save(key, value) {
+    try {
+      localStorage.setItem(`sightway:${key}`, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
+  }
+    return { getState, setState, subscribe, load, save };
+  })();
+
+  /* ===== js/core/format.js ===== */
+  const mod_core_format = (() => {
+  function formatDistance(meters) {
+    if (!Number.isFinite(meters)) return 'Distance unknown';
+    return meters < 1000 ? `${Math.round(meters)} metres` : `${(meters / 1000).toFixed(1)} kilometres`;
+  }
+
+  function formatDuration(seconds) {
+    if (!Number.isFinite(seconds)) return 'unknown time';
+    const minutes = Math.max(1, Math.round(seconds / 60));
+    if (minutes < 60) return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    return `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  }
+
+  function formatDate(value) {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? 'unknown time' : date.toLocaleString();
+  }
+    return { formatDistance, formatDuration, formatDate };
+  })();
+
+  /* ===== js/core/ui.js ===== */
+  const mod_core_ui = (() => {
+  // DOM helpers, announcements, speech, and the loading/empty/error component.
+  const { load } = mod_core_store;
+
+  const $ = (selector, root = document) => root.querySelector(selector);
+
+  /** Build elements with textContent only, so external data is never parsed as HTML. */
+  function el(tag, props = {}, ...children) {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children.filter(Boolean));
+    return node;
+  }
+
+  function speak(text) {
+    if (!('speechSynthesis' in window)) {
+      announce('Speech output is not supported in this browser.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+  }
+
+  function announce(message, { urgent = false } = {}) {
+    const region = $(urgent ? '#live-assertive' : '#live-polite');
+    region.textContent = '';
+    // A short delay makes screen readers repeat identical messages.
+    setTimeout(() => { region.textContent = message; }, 50);
+    if (load('speech', false) && 'speechSynthesis' in window) speak(message);
+  }
+
+  /**
+   * kind: 'loading' | 'empty' | 'error' | 'success' | null (clear)
+   */
+  function showState(container, kind, message = '', { retry } = {}) {
+    container.replaceChildren();
+    if (!kind) {
+      delete container.dataset.kind;
+      return;
+    }
+    container.dataset.kind = kind;
+    const prefix = kind === 'error' ? 'Error: ' : '';
+    container.append(el('p', { textContent: prefix + message }));
+    if (retry) {
+      container.append(el('button', { type: 'button', className: 'btn', textContent: 'Try again', onclick: retry }));
+    }
+    announce(prefix + message, { urgent: kind === 'error' });
+  }
+
+  /**
+   * Runs one async job at a time per container. A newer call aborts the older one,
+   * so a slow, stale response can never overwrite a newer result.
+   */
+  const running = new WeakMap();
+  async function runTask(container, { loading, task, onSuccess, timeout = 15000 }) {
+    running.get(container)?.abort();
+    const controller = new AbortController();
+    running.set(container, controller);
+    showState(container, 'loading', loading);
+
+    let timer;
+    try {
+      const result = await Promise.race([
+        task(controller.signal),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => {
+            reject(new Error('This is taking too long. Check your connection.'));
+            controller.abort();
+          }, timeout);
+        }),
+      ]);
+      if (running.get(container) !== controller) return;
+      showState(container, null);
+      onSuccess(result);
+    } catch (error) {
+      if (running.get(container) !== controller) return;
+      showState(container, 'error', error.message || 'Something went wrong.', {
+        retry: () => runTask(container, { loading, task, onSuccess, timeout }),
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function cancelTask(container) {
+    running.get(container)?.abort();
+    running.delete(container);
+    showState(container, null);
+  }
+    return { $, el, speak, announce, showState, runTask, cancelTask };
+  })();
+
+  /* ===== js/core/router.js ===== */
+  const mod_core_router = (() => {
+  // Hash router: works from any static host and keeps the Back button working.
+  function startRouter() {
+    const screens = [...document.querySelectorAll('[data-screen]')];
+
+    function render({ moveFocus }) {
+      const name = location.hash.replace(/^#\//, '');
+      const active = screens.find((s) => s.dataset.screen === name) ?? screens[0];
+
+      screens.forEach((s) => { s.hidden = s !== active; });
+      document.querySelectorAll('[data-nav]').forEach((link) => {
+        if (link.dataset.nav === active.dataset.screen) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      document.title = `${active.dataset.title} · SIGHTWAY`;
+
+      if (moveFocus) {
+        window.scrollTo(0, 0);
+        active.querySelector('h1').focus({ preventScroll: true });
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      // Ignore in-page anchors such as the skip link.
+      if (location.hash.startsWith('#/')) render({ moveFocus: true });
+    });
+    render({ moveFocus: false });
+  }
+    return { startRouter };
+  })();
+
+  /* ===== js/services/api.js ===== */
+  const mod_services_api = (() => {
+  /** Same-origin API client. Turns every failure into a readable ApiError. */
+  class ApiError extends Error {
+    /** @param {string} message shown to the user @param {string} code machine-readable */
+    constructor(message, code) {
+      super(message);
+      this.name = 'ApiError';
+      this.code = code;
+    }
+  }
+
+  /**
+   * @param {string} path e.g. '/api/places?q=park'
+   * @param {RequestInit} [options]
+   * @returns {Promise<object>} parsed JSON
+   * @throws {ApiError} codes: offline, network, bad_response, or the server's error code.
+   *   AbortError is passed through untouched.
+   */
+  async function requestJson(path, options) {
+    if (navigator.onLine === false) throw new ApiError('You appear to be offline.', 'offline');
+    let response;
+    try {
+      response = await fetch(path, options);
+    } catch (error) {
+      if (error.name === 'AbortError') throw error;
+      throw new ApiError('Network error. The SIGHTWAY server could not be reached.', 'network');
+    }
+    const body = await response.json().catch(() => null);
+    if (!response.ok) {
+      throw new ApiError(body?.error?.message ?? `Request failed (${response.status}).`, body?.error?.code ?? 'bad_response');
+    }
+    if (!body) throw new ApiError('The server sent an unreadable reply.', 'bad_response');
+    return body;
+  }
+    return { ApiError, requestJson };
+  })();
+
+  /* ===== js/services/geocoding.js ===== */
+  const mod_services_geocoding = (() => {
+  /** Destination search (Nominatim, through the SIGHTWAY server). */
+  const { requestJson } = mod_services_api;
+
+  /**
+   * Search for a destination. Call on an explicit submit only:
+   * Nominatim's usage policy forbids search-as-you-type.
+   *
+   * @typedef {{id:string, name:string, address:string, lat:number, lng:number}} Place
+   * @param {string} query
+   * @param {{near?: {lat:number,lng:number}|null, signal?: AbortSignal}} [options]
+   *   near: prefer results around this point
+   * @returns {Promise<Place[]>} up to 5 places; [] when nothing matches
+   * @throws {import('./api.js').ApiError}
+   */
+  async function searchPlaces(query, { near, signal } = {}) {
+    const params = new URLSearchParams({ q: query });
+    if (near) {
+      // One decimal (about 11 km) is enough to bias results.
+      params.set('lat', near.lat.toFixed(1));
+      params.set('lng', near.lng.toFixed(1));
+    }
+    const { places } = await requestJson(`/api/places?${params}`, { signal });
+    return places;
+  }
+    return { searchPlaces };
+  })();
+
+  /* ===== js/services/geolocation.js ===== */
+  const mod_services_geolocation = (() => {
+  /** Real device location from the browser. No fallback or sample coordinates. */
+  const { setState } = mod_core_store;
+
+  /** Fixes less precise than this are flagged to the user. */
+  const LOW_ACCURACY_METERS = 30;
+
+  class LocationError extends Error {
+    /** @param {'unsupported'|'insecure'|'denied'|'unavailable'|'timeout'} code */
+    constructor(code, message) {
+      super(message);
+      this.name = 'LocationError';
+      this.code = code;
+    }
+  }
+
+  const BY_CODE = {
+    1: ['denied', 'Location permission was denied. Allow location for this site in your browser settings, then try again.'],
+    2: ['unavailable', 'GPS is unavailable. Check that location services are on, and move outdoors or near a window.'],
+    3: ['timeout', 'Finding your location timed out. Try again with a clearer view of the sky.'],
+  };
+
+  /**
+   * Get one fresh position and store it in app state.
+   *
+   * @typedef {{lat:number, lng:number, accuracy:number, timestamp:number}} Position
+   *   accuracy is the radius in metres reported by the device.
+   * @returns {Promise<Position>}
+   * @throws {LocationError}
+   */
+  function getPosition() {
+    return new Promise((resolve, reject) => {
+      if (!window.isSecureContext) {
+        reject(new LocationError('insecure', 'Location only works over HTTPS or on localhost.'));
+        return;
+      }
+      if (!('geolocation' in navigator)) {
+        reject(new LocationError('unsupported', 'This browser does not support location.'));
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        ({ coords, timestamp }) => {
+          const position = { lat: coords.latitude, lng: coords.longitude, accuracy: coords.accuracy, timestamp };
+          setState({ position });
+          resolve(position);
+        },
+        (error) => reject(new LocationError(...(BY_CODE[error.code] ?? BY_CODE[2]))),
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: 5000 },
+      );
+    });
+  }
+    return { LOW_ACCURACY_METERS, LocationError, getPosition };
+  })();
+
+  /* ===== js/services/routing.js ===== */
+  const mod_services_routing = (() => {
+  /** Pedestrian routing (OpenRouteService foot-walking, through the SIGHTWAY server). */
+  const { requestJson } = mod_services_api;
+
+  /**
+   * Calculate a walking route. The result is computed from map data and is not
+   * checked for safety or accessibility; present it that way.
+   *
+   * @typedef {{instruction:string, distanceMeters:number, durationSeconds:number}} Step
+   * @typedef {{profile:'foot-walking', distanceMeters:number, durationSeconds:number,
+   *            steps:Step[], warnings:string[], geometry:[number,number][]}} Route
+   *   geometry is [lat, lng] pairs. durationSeconds is an estimate.
+   *
+   * @param {{origin:{lat:number,lng:number}, destination:{lat:number,lng:number},
+   *          preferences?:{stepFree?:boolean}, signal?:AbortSignal}} request
+   * @returns {Promise<Route|null>} null when no walking route exists
+   * @throws {import('./api.js').ApiError}
+   */
+  async function getRoute({ origin, destination, preferences = {}, signal }) {
+    const point = ({ lat, lng }) => ({ lat, lng });
+    const { route } = await requestJson('/api/route', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ origin: point(origin), destination: point(destination), preferences }),
+      signal,
+    });
+    return route;
+  }
+    return { getRoute };
+  })();
+
+  /* ===== js/services/map.js ===== */
+  const mod_services_map = (() => {
+  /**
+   * Leaflet + OpenStreetMap display. Expects the global `L` (Leaflet 1.9).
+   * The show* functions are safe to call before initMap or if it failed:
+   * the latest values are remembered and drawn when the map exists.
+   */
+  const { searchPlaces } = mod_services_geocoding;
+
+  let map = null;
+  let observer = null;
+  let layers = null;
+  let pendingFit = null;
+  const readyListeners = new Set();
+  const data = { position: null, destination: null, route: null };
+
+  // Leaflet parses string tooltips as HTML, so always hand it a text node.
+  const label = (text) => Object.assign(document.createElement('span'), { textContent: text });
+
+  function draw() {
+    if (!map) return;
+    layers.clearLayers();
+    const { position, destination, route } = data;
+    if (route) {
+      L.polyline(route.geometry, { color: '#000', weight: 10, interactive: false }).addTo(layers);
+      L.polyline(route.geometry, { color: '#ffd23f', weight: 5, interactive: false }).addTo(layers);
+    }
+    if (position) {
+      const at = [position.lat, position.lng];
+      L.circle(at, { radius: position.accuracy, color: '#0057d9', weight: 2, fillOpacity: 0.12, interactive: false }).addTo(layers);
+      L.circleMarker(at, { radius: 9, color: '#fff', weight: 3, fillColor: '#0057d9', fillOpacity: 1 })
+        .bindTooltip(label('You are here (approximate)')).addTo(layers);
+    }
+    if (destination) {
+      L.circleMarker([destination.lat, destination.lng], { radius: 11, color: '#000', weight: 3, fillColor: '#ffd23f', fillOpacity: 1 })
+        .bindTooltip(label(`Destination: ${destination.name}`), { permanent: true, direction: 'top' }).addTo(layers);
+    }
+  }
+
+  /** Move the view to the newest content, once the container has a size. */
+  function fit() {
+    if (!map || !pendingFit || !map.getContainer().offsetWidth) return;
+    map.fitBounds(pendingFit, { padding: [32, 32], maxZoom: 17, animate: false });
+    pendingFit = null;
+  }
+
+  function update(patch, bounds) {
+    Object.assign(data, patch);
+    if (bounds) pendingFit = bounds;
+    draw();
+    fit();
+  }
+
+  /**
+   * Create the map inside `container`.
+   * @param {HTMLElement} container needs a CSS height
+   * @param {{onTileError?: () => void}} [options] called once if map images fail
+   * @returns {Promise<void>} rejects if Leaflet did not load
+   */
+  async function initMap(container, { onTileError } = {}) {
+    if (!window.L) throw new Error('Leaflet did not load.');
+    destroyMap();
+    container.replaceChildren();
+    map = L.map(container, { scrollWheelZoom: false }).setView([0, 0], 2);
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
+    }).addTo(map);
+    map.attributionControl.addAttribution('Routing &copy; <a href="https://openrouteservice.org/">openrouteservice.org</a> by HeiGIT');
+    if (onTileError) tiles.once('tileerror', onTileError);
+    layers = L.layerGroup().addTo(map);
+
+    // Covers screens being shown, rotation and moving the map between screens.
+    observer = new ResizeObserver(() => { map.invalidateSize(); fit(); });
+    observer.observe(container);
+    readyListeners.forEach((fn) => fn(map));
+    draw();
+    fit();
+  }
+
+  /** @param {{lat:number,lng:number,accuracy:number}} position Marks the user and accuracy circle. */
+  function showPosition(position) {
+    // With a route on screen, keep the route in view; otherwise show the user
+    // (and the chosen destination, if any).
+    const here = [position.lat, position.lng];
+    const there = data.destination && [data.destination.lat, data.destination.lng];
+    update({ position }, data.route ? null : [here, there].filter(Boolean));
+  }
+
+  /** @param {{lat:number,lng:number,name:string}|null} destination null removes the marker. */
+  function showDestination(destination) {
+    update({ destination }, destination ? [[destination.lat, destination.lng]] : null);
+  }
+
+  /** @param {{geometry:[number,number][]}|null} route null removes the line. */
+  function showRoute(route) {
+    update({ route }, route?.geometry?.length ? route.geometry : null);
+  }
+
+  /** Remove the map and free its listeners. */
+  function destroyMap() {
+    observer?.disconnect();
+    map?.remove();
+    map = observer = layers = null;
+  }
+
+  /** Run `fn(leafletMap)` when the map exists (immediately if it already does). */
+  function onMapReady(fn) {
+    readyListeners.add(fn);
+    if (map) fn(map);
+  }
+
+  /** @returns {{lat:number,lng:number,zoom:number}|null} null if there is no map */
+  function getMapCenter() {
+    if (!map) return null;
+    const { lat, lng } = map.getCenter().wrap();
+    return { lat, lng, zoom: map.getZoom() };
+  }
+    return { searchPlaces, initMap, showPosition, showDestination, showRoute, destroyMap, onMapReady, getMapCenter };
+  })();
+
+  /* ===== js/hazards/model.js ===== */
+  const mod_hazards_model = (() => {
+  /** Shared hazard definitions. Imported by both the browser and the server. */
+
+  const CATEGORIES = {
+    construction: { label: 'Construction', ttlDays: 30 },
+    blocked_sidewalk: { label: 'Blocked sidewalk', ttlDays: 3 },
+    damaged_sidewalk: { label: 'Damaged sidewalk', ttlDays: 30 },
+    road_crossing: { label: 'Road crossing', ttlDays: 14 },
+    level_change: { label: 'Stairs or level change', ttlDays: 90 },
+    obstacle: { label: 'Accessibility obstacle', ttlDays: 3 },
+  };
+
+  const STATUSES = {
+    verified: { label: 'Verified', meaning: 'Checked by a moderator. Conditions may have changed since.', symbol: '✓' },
+    unverified: { label: 'Unverified', meaning: 'Reported by a user and not checked.', symbol: '?' },
+    resolved: { label: 'Resolved', meaning: 'Marked resolved by a moderator. This does not confirm the path is clear.', symbol: 'R' },
+    expired: { label: 'Expired', meaning: 'Not confirmed recently. The hazard may still be there.', symbol: 'E' },
+  };
+
+  const LIMITS = { descriptionMin: 5, descriptionMax: 500, accuracyMax: 100 };
+
+  const isActive = (status) => status === 'verified' || status === 'unverified';
+
+  /** "expired" is derived from the clock, never stored. */
+  function effectiveStatus(hazard, now = Date.now()) {
+    if (hazard.status === 'resolved') return 'resolved';
+    return Date.parse(hazard.expiresAt) > now ? hazard.status : 'expired';
+  }
+
+  /**
+   * Validate a new report. Used by the form and again by the server.
+   * @returns {string|null} a message for the user, or null when valid
+   */
+  function validateReport({ category, description, lat, lng, accuracyMeters, locationMethod } = {}) {
+    if (!Object.hasOwn(CATEGORIES, category)) return 'Choose a hazard category.';
+    const length = typeof description === 'string' ? description.trim().length : 0;
+    if (length < LIMITS.descriptionMin || length > LIMITS.descriptionMax) {
+      return `Describe the hazard in ${LIMITS.descriptionMin} to ${LIMITS.descriptionMax} characters.`;
+    }
+    if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lng) || Math.abs(lng) > 180) {
+      return 'The report needs a valid location.';
+    }
+    if (locationMethod === 'gps') {
+      if (!Number.isFinite(accuracyMeters) || accuracyMeters < 0) return 'GPS accuracy is missing.';
+      if (accuracyMeters > LIMITS.accuracyMax) {
+        return `Your GPS is only accurate to about ${Math.round(accuracyMeters)} metres. Move outdoors and try again, or use the map centre.`;
+      }
+    } else if (locationMethod !== 'map') {
+      return 'Choose how to set the location.';
+    }
+    return null;
+  }
+    return { CATEGORIES, STATUSES, LIMITS, isActive, effectiveStatus, validateReport };
+  })();
+
+  /* ===== js/hazards/api.js ===== */
+  const mod_hazards_api = (() => {
+  const { requestJson, ApiError } = mod_services_api;
+
+  /**
+   * @typedef {{id:string, category:string, description:string, lat:number, lng:number,
+   *   accuracyMeters:number|null, locationMethod:'gps'|'map', status:'verified'|'unverified'|'resolved',
+   *   createdAt:string, updatedAt:string, verifiedAt:string|null, resolvedAt:string|null,
+   *   expiresAt:string, demo?:boolean}} Hazard
+   */
+
+  /**
+   * @param {{minLat:number,minLng:number,maxLat:number,maxLng:number}} box
+   * @returns {Promise<Hazard[]>} throws ApiError on any failure; never returns [] for a failure
+   */
+  async function listHazards(box, { signal } = {}) {
+    const body = await requestJson(`/api/hazards?${new URLSearchParams(box)}`, { signal, cache: 'no-store' });
+    if (!Array.isArray(body.hazards)) throw new ApiError('The server sent unreadable hazard data.', 'bad_response');
+    return body.hazards;
+  }
+
+  /**
+   * Send a user report. It is always stored as "unverified".
+   * @param {{category, description, lat, lng, accuracyMeters, locationMethod, clientId:string}} report
+   *   reuse the same clientId when retrying so a report is not stored twice
+   * @returns {Promise<Hazard>}
+   */
+  async function submitHazard(report, { signal } = {}) {
+    const body = await requestJson('/api/hazards', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(report),
+      signal,
+    });
+    return body.hazard;
+  }
+    return { listHazards, submitHazard };
+  })();
+
+  /* ===== js/hazards/geo.js ===== */
+  const mod_hazards_geo = (() => {
+  /** Distance maths for matching hazards to a route. Accurate enough at walking scale. */
+  const CORRIDOR_METERS = 30;
+  const NEARBY_RADIUS_METERS = 200;
+  const MAX_ACCURACY_ALLOWANCE = 50;
+
+  /** Metres east and north of `origin`. */
+  const project = (origin, lat, lng) => [
+    (lng - origin.lng) * 111_320 * Math.cos((origin.lat * Math.PI) / 180),
+    (lat - origin.lat) * 110_540,
+  ];
+
+  const distanceMeters = (a, b) => Math.hypot(...project(a, b.lat, b.lng));
+
+  /**
+   * @param {{lat:number,lng:number}} point
+   * @param {[number,number][]} line route geometry as [lat, lng]
+   * @returns {{distance:number, along:number}} metres off the line, and from its start
+   */
+  function locateOnRoute(point, line) {
+    let best = { distance: Infinity, along: 0 };
+    let travelled = 0;
+    for (let i = 0; i < Math.max(1, line.length - 1); i += 1) {
+      const [ax, ay] = project(point, ...line[i]);
+      const [bx, by] = project(point, ...(line[i + 1] ?? line[i]));
+      const length = Math.hypot(bx - ax, by - ay);
+      const t = length ? Math.min(1, Math.max(0, -(ax * (bx - ax) + ay * (by - ay)) / length ** 2)) : 0;
+      const distance = Math.hypot(ax + t * (bx - ax), ay + t * (by - ay));
+      if (distance < best.distance) best = { distance, along: travelled + t * length };
+      travelled += length;
+    }
+    return best;
+  }
+
+  // An imprecise report gets a wider net: better an extra warning than a missed one.
+  const allowance = (h) => Math.min(h.accuracyMeters ?? 0, MAX_ACCURACY_ALLOWANCE);
+
+  /** Hazards within the corridor, ordered from the start of the route. */
+  function findNearRoute(hazards, line, corridor = CORRIDOR_METERS) {
+    if (!line?.length) return [];
+    return hazards
+      .map((h) => {
+        const { distance, along } = locateOnRoute(h, line);
+        return { ...h, distanceFromRoute: distance, distanceAlong: along };
+      })
+      .filter((h) => h.distanceFromRoute <= corridor + allowance(h))
+      .sort((a, b) => a.distanceAlong - b.distanceAlong);
+  }
+
+  /** Hazards around a position, nearest first. */
+  function findNearPoint(hazards, point, radius = NEARBY_RADIUS_METERS) {
+    return hazards
+      .map((h) => ({ ...h, distanceFromYou: distanceMeters(point, h) }))
+      .filter((h) => h.distanceFromYou <= radius + allowance(h))
+      .sort((a, b) => a.distanceFromYou - b.distanceFromYou);
+  }
+
+  /** Bounding box around points, padded generously, for the API query. */
+  function boundingBox(points, padMeters = 500) {
+    const lats = points.map((p) => p[0]);
+    const lngs = points.map((p) => p[1]);
+    const lat = padMeters / 110_540;
+    const lng = padMeters / (111_320 * Math.max(0.05, Math.cos((lats[0] * Math.PI) / 180)));
+    const reduce = (list, fn) => list.reduce((a, b) => fn(a, b));
+    return {
+      minLat: reduce(lats, Math.min) - lat, maxLat: reduce(lats, Math.max) + lat,
+      minLng: reduce(lngs, Math.min) - lng, maxLng: reduce(lngs, Math.max) + lng,
+    };
+  }
+    return { CORRIDOR_METERS, NEARBY_RADIUS_METERS, distanceMeters, locateOnRoute, findNearRoute, findNearPoint, boundingBox };
+  })();
+
+  /* ===== js/hazards/demo.js ===== */
+  const mod_hazards_demo = (() => {
+  /**
+   * Fictional hazards for demonstrations and testing. Generated in the browser,
+   * never sent to the server, and never shown together with real reports.
+   */
+  const { CATEGORIES } = mod_hazards_model;
+
+  const SAMPLE_STATUS = ['verified', 'unverified', 'resolved', 'unverified', 'verified', 'unverified'];
+
+  /** @param {[number,number][]} points route geometry, or a single [lat, lng] */
+  function createDemoHazards(points, now = Date.now()) {
+    const day = 86_400_000;
+    const iso = (t) => new Date(t).toISOString();
+    return Object.keys(CATEGORIES).map((category, i) => {
+      const [lat, lng] = points[Math.floor((i / 6) * points.length)];
+      const status = SAMPLE_STATUS[i];
+      const expired = i === 3;
+      return {
+        id: `demo-${category}`,
+        demo: true,
+        category,
+        description: `Fictional example of "${CATEGORIES[category].label}". Nothing is really here.`,
+        lat: lat + 0.00004 * ((i % 3) - 1),
+        lng: lng + 0.00004,
+        accuracyMeters: null,
+        locationMethod: 'map',
+        status,
+        createdAt: iso(now - (expired ? 20 : 1) * day),
+        updatedAt: iso(now - 3_600_000),
+        verifiedAt: status === 'verified' ? iso(now - 3_600_000) : null,
+        resolvedAt: status === 'resolved' ? iso(now - 3_600_000) : null,
+        expiresAt: iso(expired ? now - day : now + 5 * day),
+      };
+    });
+  }
+    return { createDemoHazards };
+  })();
+
+  /* ===== js/hazards/format.js ===== */
+  const mod_hazards_format = (() => {
+  /** Words for hazards, shared by the list, the map and read-aloud. */
+  const { CATEGORIES, STATUSES, effectiveStatus } = mod_hazards_model;
+  const { formatDistance } = mod_core_format;
+
+  function title(h) {
+    return `${h.demo ? 'DEMO, not real: ' : ''}${CATEGORIES[h.category]?.label ?? 'Hazard'}`;
+  }
+
+  function statusText(h) {
+    const status = STATUSES[effectiveStatus(h)];
+    return h.demo
+      ? `Sample status: ${status.label}. Fictional data.`
+      : `Status: ${status.label}. ${status.meaning}`;
+  }
+
+  function placeText(h) {
+    if (h.distanceAlong != null) {
+      return `About ${formatDistance(h.distanceAlong)} along the route, ${formatDistance(h.distanceFromRoute)} from the route line.`;
+    }
+    return `About ${formatDistance(h.distanceFromYou)} from your last position, in a straight line.`;
+  }
+    return { title, statusText, placeText };
+  })();
+
+  /* ===== js/hazards/controller.js ===== */
+  const mod_hazards_controller = (() => {
+  /**
+   * Decides what to check and publishes the result as `state.hazardCheck`.
+   *   { phase:'idle' }
+   *   { phase:'loading'|'error'|'ok', context:'route'|'position', demo, message?, items?, checkedAt? }
+   */
+  const { getState, setState, subscribe } = mod_core_store;
+  const { announce } = mod_core_ui;
+  const { listHazards } = mod_hazards_api;
+  const { createDemoHazards } = mod_hazards_demo;
+  const { boundingBox, findNearRoute, findNearPoint } = mod_hazards_geo;
+  const { effectiveStatus, isActive } = mod_hazards_model;
+
+  let demo = false;
+  let request = null;
+
+  /** One-line summary. Never states or implies that a path is clear. */
+  function summarize(check) {
+    if (check.phase === 'idle') return 'Hazards have not been checked. Conditions are unknown.';
+    if (check.phase === 'loading') return 'Checking hazard reports. Conditions are not yet known.';
+    if (check.phase === 'error') return `Hazard check failed. Conditions are unknown. ${check.message}`;
+    const where = check.context === 'route' ? 'near your walking route' : 'near your last position';
+    const active = check.items.filter((h) => isActive(effectiveStatus(h)));
+    const verified = active.filter((h) => effectiveStatus(h) === 'verified').length;
+    const older = check.items.length - active.length;
+    const lead = check.demo ? 'DEMO data, not real. ' : '';
+    const olderText = older ? ` ${older} older or resolved ${older === 1 ? 'report' : 'reports'} also listed.` : '';
+    if (!active.length) {
+      return `${lead}No active reports found ${where}. This does not mean it is safe or clear.${olderText}`;
+    }
+    return `${lead}${active.length} active ${active.length === 1 ? 'report' : 'reports'} ${where}: ` +
+      `${verified} verified, ${active.length - verified} unverified. There may be unreported hazards.${olderText}`;
+  }
+
+  /** Check the current route, or the area around the last position if there is no route. */
+  async function checkHazards() {
+    request?.abort();
+    const controller = new AbortController();
+    request = controller;
+    const { route, position } = getState();
+    const context = route?.geometry?.length ? 'route' : position ? 'position' : null;
+    if (!context) {
+      setState({ hazardCheck: { phase: 'idle' } });
+      return;
+    }
+    const points = context === 'route' ? route.geometry : [[position.lat, position.lng]];
+    const isDemo = demo;
+    const publish = (patch) => {
+      if (request !== controller) return; // a newer check replaced this one
+      const hazardCheck = { context, demo: isDemo, ...patch };
+      setState({ hazardCheck });
+      announce(summarize(hazardCheck), { urgent: patch.phase === 'error' });
+    };
+
+    setState({ hazardCheck: { phase: 'loading', context, demo: isDemo } });
+    const timer = setTimeout(() => controller.abort(new Error('timeout')), 15_000);
+    try {
+      const all = isDemo ? createDemoHazards(points) : await listHazards(boundingBox(points), { signal: controller.signal });
+      const items = context === 'route' ? findNearRoute(all, route.geometry) : findNearPoint(all, position);
+      publish({ phase: 'ok', items, checkedAt: Date.now() });
+    } catch (error) {
+      const timedOut = controller.signal.reason?.message === 'timeout';
+      publish({ phase: 'error', message: timedOut ? 'The check took too long.' : error.message });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function setDemoMode(on) {
+    demo = on;
+    checkHazards();
+  }
+
+  const isDemoMode = () => demo;
+
+  /** Re-check automatically whenever the route changes. Old results are dropped at once. */
+  function initHazardController() {
+    let lastRoute = null;
+    subscribe(({ route }) => {
+      if (route === lastRoute) return;
+      lastRoute = route;
+      if (route) checkHazards();
+      else {
+        request?.abort();
+        request = null;
+        setState({ hazardCheck: { phase: 'idle' } });
+      }
+    });
+  }
+    return { summarize, checkHazards, setDemoMode, isDemoMode, initHazardController };
+  })();
+
+  /* ===== js/hazards/list.js ===== */
+  const mod_hazards_list = (() => {
+  /** Screen-reader friendly hazard list. Text carries everything the map shows. */
+  const { el } = mod_core_ui;
+  const { effectiveStatus, isActive } = mod_hazards_model;
+  const { title, statusText, placeText } = mod_hazards_format;
+
+  function time(label, iso) {
+    if (!iso) return null;
+    return el('p', { className: 'hint' }, `${label}: `,
+      el('time', { dateTime: iso, textContent: new Date(iso).toLocaleString() }));
+  }
+
+  function card(h, onShow) {
+    const status = effectiveStatus(h);
+    return el('li', { className: `card hazard hazard-${status}${h.demo ? ' hazard-demo' : ''}` },
+      el('h3', { textContent: title(h) }),
+      el('p', {}, el('strong', { textContent: statusText(h) })),
+      el('p', { textContent: placeText(h) }),
+      el('p', { textContent: h.description }),
+      time('Reported', h.createdAt),
+      time('Verified', h.verifiedAt),
+      time('Resolved', h.resolvedAt),
+      time(status === 'expired' ? 'Expired' : 'Expires', status === 'resolved' ? null : h.expiresAt),
+      h.accuracyMeters != null && el('p', { className: 'hint', textContent: `Reporter’s GPS accuracy: about ${Math.round(h.accuracyMeters)} metres.` }),
+      onShow && el('button', { type: 'button', className: 'btn', onclick: () => onShow(h) },
+        'Show on map', el('span', { className: 'visually-hidden', textContent: `: ${title(h)}` })),
+    );
+  }
+
+  /** @param {HTMLElement} container @param {import('./api.js').Hazard[]} items already filtered and sorted */
+  function renderHazardList(container, items, { onShow } = {}) {
+    const active = items.filter((h) => isActive(effectiveStatus(h)));
+    const older = items.filter((h) => !isActive(effectiveStatus(h)));
+    const list = (group) => el('ul', { className: 'list' }, ...group.map((h) => card(h, onShow)));
+    container.replaceChildren(...[
+      active.length && el('h2', { textContent: `Active reports (${active.length})` }),
+      active.length && list(active),
+      older.length && el('details', {},
+        el('summary', { textContent: `Older and resolved reports (${older.length})` }),
+        list(older)),
+    ].filter(Boolean));
+  }
+    return { renderHazardList };
+  })();
+
+  /* ===== js/hazards/map-layer.js ===== */
+  const mod_hazards_map_layer = (() => {
+  /** Leaflet markers for hazards. Symbol and border differ by status, not colour alone. */
+  const { onMapReady } = mod_services_map;
+  const { effectiveStatus, STATUSES } = mod_hazards_model;
+  const { title, statusText, placeText } = mod_hazards_format;
+
+  let layer = null;
+  let items = [];
+  const markers = new Map();
+  let map = null;
+
+  const text = (tag, value) => Object.assign(document.createElement(tag), { textContent: value });
+
+  function draw() {
+    if (!map) return;
+    layer.clearLayers();
+    markers.clear();
+    for (const h of items) {
+      const status = effectiveStatus(h);
+      const icon = L.divIcon({
+        className: `hazard-pin hazard-pin-${status}${h.demo ? ' hazard-pin-demo' : ''}`,
+        html: text('span', h.demo ? 'DEMO' : STATUSES[status].symbol),
+        iconSize: [44, 44],
+      });
+      const popup = document.createElement('div');
+      popup.append(text('strong', title(h)), text('p', statusText(h)), text('p', placeText(h)),
+        text('p', h.description), text('p', `Reported ${new Date(h.createdAt).toLocaleString()}`));
+      const name = `${title(h)}, ${h.demo ? 'sample ' : ''}${STATUSES[status].label}`;
+      markers.set(h.id, L.marker([h.lat, h.lng], { icon, title: name }).bindPopup(popup).addTo(layer));
+    }
+  }
+
+  onMapReady((instance) => {
+    map = instance;
+    layer = L.layerGroup().addTo(map);
+    draw();
+  });
+
+  /** Replace all hazard markers. Pass [] to clear. */
+  function showHazardMarkers(hazards) {
+    items = hazards;
+    draw();
+  }
+
+  /** Centre the map on one hazard and open its details. @returns {boolean} false if no map */
+  function focusHazard(id) {
+    const marker = markers.get(id);
+    if (!marker) return false;
+    map.setView(marker.getLatLng(), 18);
+    marker.openPopup();
+    return true;
+  }
+    return { showHazardMarkers, focusHazard };
+  })();
+
+  /* ===== js/screens/search.js ===== */
+  const mod_screens_search = (() => {
+  const { $, el, runTask, showState, announce, cancelTask } = mod_core_ui;
+  const { getState, setState } = mod_core_store;
+  const { searchPlaces } = mod_services_map;
+
+  function initSearch() {
+    const form = $('#search-form');
+    const input = $('#search-input');
+    const status = $('#search-state');
+    const results = $('#search-results');
+
+    function choose(place) {
+      setState({ destination: place, route: null });
+      announce(`Destination set to ${place.name}.`);
+      location.hash = '#/route';
+    }
+
+    function render(places) {
+      if (!places.length) {
+        showState(status, 'empty', 'No places matched. Try a different name or address.');
+        return;
+      }
+      results.replaceChildren(...places.map((place) => el('li', {},
+        el('button', { type: 'button', className: 'btn', onclick: () => choose(place) },
+          el('span', { textContent: place.name }),
+          place.address && el('small', { textContent: place.address }),
+        ),
+      )));
+      announce(`${places.length} ${places.length === 1 ? 'result' : 'results'} found.`);
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const query = input.value.trim();
+      results.replaceChildren();
+      input.setAttribute('aria-invalid', String(!query));
+      if (!query) {
+        cancelTask(status);
+        showState(status, 'error', 'Enter a place name or address.');
+        input.focus();
+        return;
+      }
+      runTask(status, {
+        loading: `Searching for ${query}…`,
+        task: (signal) => searchPlaces(query, { near: getState().position, signal }),
+        onSuccess: render,
+      });
+    });
+
+    showState(status, null);
+    initVoice(form, input, status);
+  }
+
+  /** Speech recognition is only offered where the browser provides it. */
+  function initVoice(form, input, status) {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!Recognition) return;
+
+    const button = $('#search-voice');
+    const recognition = new Recognition();
+    recognition.lang = navigator.language;
+    let listening = false;
+    let outcome = false;
+
+    const setListening = (value) => {
+      listening = value;
+      button.textContent = value ? 'Stop listening' : 'Speak destination';
+    };
+
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (listening) {
+        outcome = true;
+        recognition.abort();
+        showState(status, null);
+        return;
+      }
+      window.speechSynthesis?.cancel(); // don't transcribe our own voice
+      outcome = false;
+      try {
+        recognition.start();
+        setListening(true);
+        // Visual only: speaking "listening" would be picked up by the microphone.
+        status.dataset.kind = 'loading';
+        status.replaceChildren(el('p', { textContent: 'Listening… say your destination.' }));
+      } catch {
+        showState(status, 'error', 'Voice input could not start. Type your destination instead.');
+      }
+    });
+    recognition.onresult = (event) => {
+      outcome = true;
+      input.value = event.results[0][0].transcript;
+      form.requestSubmit();
+    };
+    recognition.onerror = () => {
+      if (outcome) return;
+      outcome = true;
+      showState(status, 'error', 'Voice input failed. Check microphone permission, or type instead.');
+    };
+    recognition.onend = () => {
+      setListening(false);
+      if (!outcome) showState(status, 'empty', 'Nothing was heard. Try again or type instead.');
+    };
+  }
+    return { initSearch };
+  })();
+
+  /* ===== js/screens/route.js ===== */
+  const mod_screens_route = (() => {
+  const { $, el, runTask, showState, cancelTask, announce, speak } = mod_core_ui;
+  const { getState, setState, subscribe } = mod_core_store;
+  const { formatDistance, formatDuration } = mod_core_format;
+  const { getPosition, LOW_ACCURACY_METERS } = mod_services_geolocation;
+  const { getRoute } = mod_services_routing;
+  const { showRoute, showDestination } = mod_services_map;
+  const { summarize } = mod_hazards_controller;
+  const { title, statusText, placeText } = mod_hazards_format;
+  const { effectiveStatus, isActive } = mod_hazards_model;
+
+  function initRoute() {
+    const form = $('#route-form');
+    const status = $('#route-state');
+    const result = $('#route-result');
+
+    function render(route) {
+      result.hidden = !route;
+      if (!route) return;
+      $('#route-summary').textContent =
+        `Walking: ${formatDistance(route.distanceMeters)}, estimated ${formatDuration(route.durationSeconds)}`;
+      $('#route-steps').replaceChildren(
+        ...(route.warnings ?? []).map((w) => el('li', { className: 'notice', textContent: `Warning: ${w}` })),
+        ...route.steps.map((s) => el('li', { className: 'card' },
+          el('p', { textContent: s.instruction }),
+          s.distanceMeters != null && el('p', { textContent: formatDistance(s.distanceMeters) }),
+        )),
+      );
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const { destination } = getState();
+      setState({ route: null });
+      if (!destination) {
+        cancelTask(status);
+        showState(status, 'empty', 'Choose a destination first, using Change destination.');
+        return;
+      }
+      const preferences = Object.fromEntries(
+        ['stepFree'].map((n) => [n, form.elements[n].checked]),
+      );
+      runTask(status, {
+        loading: 'Finding your location and planning a route…',
+        timeout: 30000,
+        task: async (signal) => {
+          const origin = await getPosition();
+          signal.throwIfAborted();
+          const route = await getRoute({ origin, destination, preferences, signal });
+          if (route && origin.accuracy > LOW_ACCURACY_METERS) {
+            route.warnings.unshift(`Your GPS position was only accurate to about ${Math.round(origin.accuracy)} metres, so the start may be wrong.`);
+          }
+          return route;
+        },
+        onSuccess: (route) => {
+          if (!route?.steps?.length) {
+            showState(status, 'empty', 'No walking route was found. Try another destination, or allow steps.');
+            return;
+          }
+          setState({ route });
+          announce(`Walking route ready with ${route.steps.length} instructions. It has not been checked for safety.`);
+        },
+      });
+    });
+
+    // Changing preferences or destination makes the shown route stale.
+    form.addEventListener('change', () => { cancelTask(status); setState({ route: null }); });
+
+    let lastRoute;
+    let lastDestination = null;
+    subscribe(({ route, destination, position }) => {
+      $('#route-to').textContent = destination?.name ?? 'Not selected';
+      $('#route-from').textContent = position ? 'Current location' : 'Current location (not yet found)';
+      if (destination !== lastDestination) { lastDestination = destination; cancelTask(status); showDestination(destination); }
+      if (route !== lastRoute) { lastRoute = route; render(route); showRoute(route); }
+    });
+
+    $('#route-read').addEventListener('click', () => {
+      const { route, hazardCheck } = getState();
+      if (!route) return;
+      const hazards = (hazardCheck.items ?? []).filter((h) => isActive(effectiveStatus(h)));
+      speak([
+        'This route has not been checked for safety or accessibility.',
+        ...(route.warnings ?? []).map((w) => `Warning: ${w}.`),
+        summarize(hazardCheck),
+        ...hazards.map((h) => `${title(h)}. ${statusText(h)} ${placeText(h)} ${h.description}.`),
+        ...route.steps.map((s, i) => `Step ${i + 1}. ${s.instruction}.`),
+      ].join(' '));
+    });
+    window.addEventListener('hashchange', () => window.speechSynthesis?.cancel());
+  }
+    return { initRoute };
+  })();
+
+  /* ===== js/screens/hazards.js ===== */
+  const mod_screens_hazards = (() => {
+  const { $, el } = mod_core_ui;
+  const { subscribe } = mod_core_store;
+  const { checkHazards, setDemoMode, summarize, initHazardController } = mod_hazards_controller;
+  const { renderHazardList } = mod_hazards_list;
+  const { showHazardMarkers, focusHazard } = mod_hazards_map_layer;
+
+  function initHazards() {
+    const status = $('#hazards-state');
+    const list = $('#hazards-list');
+    const routeSummary = $('#route-hazards');
+
+    const onShow = (h) => {
+      if (focusHazard(h.id)) {
+        $('#map').scrollIntoView({ block: 'center' });
+        $('#map').focus();
+      }
+    };
+
+    $('#hazards-refresh').addEventListener('click', checkHazards);
+    $('#hazards-demo').addEventListener('change', (e) => setDemoMode(e.target.checked));
+
+    let last;
+    subscribe(({ hazardCheck }) => {
+      if (hazardCheck === last) return;
+      last = hazardCheck;
+      const { phase, items = [], checkedAt, demo } = hazardCheck;
+
+      const message = phase === 'idle'
+        ? 'Not checked. Plan a route or find your location, then check. Conditions are unknown.'
+        : summarize(hazardCheck);
+      status.dataset.kind = { idle: 'empty', loading: 'loading', error: 'error', ok: 'success' }[phase];
+      status.replaceChildren(...[
+        el('p', { textContent: message }),
+        checkedAt && el('p', { className: 'hint', textContent: `Checked at ${new Date(checkedAt).toLocaleTimeString()}.` }),
+      ].filter(Boolean));
+
+      renderHazardList(list, items, { onShow: window.L ? onShow : null });
+      showHazardMarkers(items);
+      $('#demo-banner').hidden = !demo;
+      routeSummary.textContent = summarize(hazardCheck);
+    });
+
+    initHazardController();
+  }
+    return { initHazards };
+  })();
+
+  /* ===== js/screens/hazard-report.js ===== */
+  const mod_screens_hazard_report = (() => {
+  const { $, showState, runTask } = mod_core_ui;
+  const { CATEGORIES, validateReport } = mod_hazards_model;
+  const { submitHazard } = mod_hazards_api;
+  const { checkHazards, isDemoMode } = mod_hazards_controller;
+  const { getPosition } = mod_services_geolocation;
+  const { getMapCenter } = mod_services_map;
+
+  const MIN_PICK_ZOOM = 16;
+  const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+
+  function initHazardReport() {
+    const form = $('#report-form');
+    const status = $('#report-state');
+    const button = $('#report-submit');
+    const category = $('#report-category');
+    category.append(...Object.entries(CATEGORIES).map(([value, { label }]) => new Option(label, value)));
+
+    let clientId = newId();
+    let sending = false;
+    const setSending = (value) => {
+      sending = value;
+      button.setAttribute('aria-disabled', String(value)); // stays focusable
+    };
+
+    form.addEventListener('change', () => {
+      clientId = newId(); // edited content is a different report
+      $('#map-block').classList.toggle('picking', form.elements.method.value === 'map');
+    });
+    form.addEventListener('input', () => { clientId = newId(); });
+
+    async function buildReport(signal) {
+      const locationMethod = form.elements.method.value;
+      let point;
+      if (locationMethod === 'map') {
+        const center = getMapCenter();
+        if (!center) throw new Error('The map is not available. Use your current location instead.');
+        if (center.zoom < MIN_PICK_ZOOM) throw new Error('Zoom the map in closer to the hazard, then send again.');
+        point = { lat: center.lat, lng: center.lng, accuracyMeters: null };
+      } else {
+        const p = await getPosition();
+        signal.throwIfAborted();
+        point = { lat: p.lat, lng: p.lng, accuracyMeters: p.accuracy };
+      }
+      return { category: category.value, description: $('#report-description').value.trim(), locationMethod, clientId, ...point };
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (sending) return;
+      if (isDemoMode()) {
+        showState(status, 'error', 'Turn off demo data before sending a real report.');
+        return;
+      }
+      // Check the typed fields before asking for GPS.
+      const problem = validateReport({ category: category.value, description: $('#report-description').value, lat: 0, lng: 0, locationMethod: 'map' });
+      if (problem) {
+        showState(status, 'error', problem);
+        (category.value ? $('#report-description') : category).focus();
+        return;
+      }
+
+      setSending(true);
+      await runTask(status, {
+        loading: 'Sending your report…',
+        timeout: 30000,
+        task: async (signal) => {
+          const report = await buildReport(signal);
+          const invalid = validateReport(report);
+          if (invalid) throw new Error(invalid);
+          return submitHazard(report, { signal });
+        },
+        onSuccess: () => {
+          form.reset();
+          clientId = newId();
+          $('#map-block').classList.remove('picking');
+          showState(status, 'success', 'Report sent. It is listed as unverified. This does not alert emergency services or the city.');
+          checkHazards();
+        },
+      });
+      setSending(false);
+    });
+  }
+    return { initHazardReport };
+  })();
+
+  /* ===== js/screens/location.js ===== */
+  const mod_screens_location = (() => {
+  const { $, runTask, showState, announce, speak } = mod_core_ui;
+  const { getState, subscribe } = mod_core_store;
+  const { getPosition, LOW_ACCURACY_METERS } = mod_services_geolocation;
+  const { initMap, showPosition } = mod_services_map;
+
+  const describe = (p) =>
+    `Latitude ${p.lat.toFixed(5)}, longitude ${p.lng.toFixed(5)}, accurate to about ${Math.round(p.accuracy)} metres, ` +
+    `as of ${new Date(p.timestamp).toLocaleTimeString()}.`;
+
+  function initLocation() {
+    const status = $('#location-state');
+    const readButton = $('#location-read');
+    const map = $('#map');
+
+    // A broken map must not take the rest of the app down with it.
+    initMap(map, { onTileError: () => { $('#map-warning').hidden = false; } })
+      .catch(() => { map.textContent = 'The map could not load. Details are still shown as text.'; });
+
+    // One map, shared: it follows the user between screens.
+    const placeMap = () => {
+      const name = { '#/route': 'route', '#/hazards': 'hazards' }[location.hash] ?? 'location';
+      const slot = `#map-slot-${name}`;
+      $(slot).append($('#map-block'));
+    };
+    window.addEventListener('hashchange', placeMap);
+    placeMap();
+
+    $('#locate').addEventListener('click', () => {
+      runTask(status, {
+        loading: 'Finding your location…',
+        task: () => getPosition(),
+        onSuccess: (p) => {
+          const message = `Location found, accurate to about ${Math.round(p.accuracy)} metres.`;
+          if (p.accuracy > LOW_ACCURACY_METERS) showState(status, 'empty', `${message} This is imprecise; try again outdoors.`);
+          else announce(message);
+        },
+      });
+    });
+
+    readButton.addEventListener('click', () => {
+      const { position } = getState();
+      if (position) speak(describe(position));
+    });
+
+    let last = null;
+    subscribe(({ position }) => {
+      if (!position || position === last) return;
+      last = position;
+      $('#location-details').hidden = false;
+      $('#loc-lat').textContent = position.lat.toFixed(5);
+      $('#loc-lng').textContent = position.lng.toFixed(5);
+      $('#loc-acc').textContent = `About ${Math.round(position.accuracy)} metres`;
+      $('#loc-time').textContent = new Date(position.timestamp).toLocaleTimeString();
+      readButton.disabled = false;
+      showPosition(position);
+    });
+  }
+    return { initLocation };
+  })();
+
+  /* ===== js/screens/emergency.js ===== */
+  const mod_screens_emergency = (() => {
+  const { $, el, runTask, showState } = mod_core_ui;
+  const { load, save } = mod_core_store;
+  const { getPosition } = mod_services_geolocation;
+
+  // Digits and an optional leading +. Short codes such as 3-digit numbers are valid.
+  const clean = (value) => value.trim().replace(/[\s().-]/g, '');
+  const isValid = (number) => number === '' || /^\+?[0-9]{2,15}$/.test(number);
+
+  function initEmergency() {
+    const form = $('#contacts-form');
+    const emergencyInput = $('#number-emergency');
+    const contactInput = $('#number-contact');
+    const links = $('#call-links');
+    const status = $('#share-state');
+
+    let numbers = load('numbers', { emergency: '', contact: '' });
+    emergencyInput.value = numbers.emergency;
+    contactInput.value = numbers.contact;
+
+    function renderLinks() {
+      const items = [
+        numbers.emergency && el('a', { className: 'btn btn-danger btn-xl', href: `tel:${numbers.emergency}`, textContent: `Call emergency: ${numbers.emergency}` }),
+        numbers.contact && el('a', { className: 'btn btn-xl', href: `tel:${numbers.contact}`, textContent: `Call trusted contact: ${numbers.contact}` }),
+      ].filter(Boolean);
+      links.replaceChildren(...(items.length ? items : [
+        el('p', { className: 'notice', textContent: 'No numbers saved. In an emergency, use your phone’s dialler. Add numbers below to get call buttons here.' }),
+      ]));
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const next = { emergency: clean(emergencyInput.value), contact: clean(contactInput.value) };
+      const invalid = [emergencyInput, contactInput].filter((input) => {
+        const bad = !isValid(clean(input.value));
+        input.setAttribute('aria-invalid', String(bad));
+        return bad;
+      });
+      if (invalid.length) {
+        showState($('#contacts-state'), 'error', 'Use digits only, with an optional + at the start.');
+        invalid[0].focus();
+        return;
+      }
+      numbers = next;
+      renderLinks();
+      const stored = save('numbers', numbers);
+      showState($('#contacts-state'), stored ? 'success' : 'error',
+        stored ? 'Numbers saved.' : 'This browser blocked saving. The numbers will be lost when you close the page.');
+    });
+
+    async function share(position) {
+      const { lat, lng, accuracy, timestamp } = position;
+      const text = `I need help. My location: ${lat.toFixed(5)}, ${lng.toFixed(5)} ` +
+        `(accurate to about ${Math.round(accuracy)} m, at ${new Date(timestamp).toLocaleTimeString()}). ` +
+        `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=18/${lat}/${lng}`;
+      $('#share-text').value = text;
+      $('#share-fallback').hidden = false;
+
+      // Sharing needs a fresh tap on many phones, so offer it as a second button.
+      showState(status, 'success', 'Location ready. It has not been sent yet.');
+      const send = el('button', { type: 'button', className: 'btn btn-primary btn-xl', textContent: navigator.share ? 'Send location' : 'Copy location' });
+      send.addEventListener('click', async () => {
+        try {
+          if (navigator.share) {
+            await navigator.share({ text });
+            showState(status, 'success', 'Share sheet closed. Check that your message was sent.');
+          } else {
+            await navigator.clipboard.writeText(text);
+            showState(status, 'success', 'Copied. Paste it into a message to send it.');
+          }
+        } catch (error) {
+          if (error.name === 'AbortError') return;
+          showState(status, 'error', 'Could not share. Select the message below and copy it.');
+          $('#share-text').select();
+        }
+      });
+      status.append(send);
+      send.focus();
+    }
+
+    $('#share-location').addEventListener('click', () => {
+      $('#share-fallback').hidden = true;
+      runTask(status, { loading: 'Finding your location…', task: () => getPosition(), onSuccess: share });
+    });
+
+    renderLinks();
+  }
+    return { initEmergency };
+  })();
+
+  /* ===== js/app.js ===== */
+  {
+  // Entry point: settings, dashboard summary, then screens.
+  const { $ } = mod_core_ui;
+  const { load, save, subscribe } = mod_core_store;
+  const { startRouter } = mod_core_router;
+  const { initSearch } = mod_screens_search;
+  const { initRoute } = mod_screens_route;
+  const { initHazards } = mod_screens_hazards;
+  const { initLocation } = mod_screens_location;
+  const { initEmergency } = mod_screens_emergency;
+  const { initHazardReport } = mod_screens_hazard_report;
+
+  function initSettings() {
+    const root = document.documentElement;
+    const dialog = $('#settings');
+    const contrast = $('#pref-contrast');
+    const speech = $('#pref-speech');
+    const prefers = (q) => window.matchMedia(q).matches;
+
+    root.dataset.theme = load('theme', prefers('(prefers-color-scheme: light)') ? 'light' : 'dark');
+    root.dataset.contrast = load('contrast', prefers('(prefers-contrast: more)') ? 'high' : 'normal');
+
+    $(`#theme-group input[value="${root.dataset.theme === 'light' ? 'light' : 'dark'}"]`).checked = true;
+    contrast.checked = root.dataset.contrast === 'high';
+    speech.checked = load('speech', false);
+
+    $('#settings-open').addEventListener('click', () => dialog.showModal());
+    $('#theme-group').addEventListener('change', (e) => {
+      root.dataset.theme = e.target.value;
+      save('theme', e.target.value);
+    });
+    contrast.addEventListener('change', () => {
+      root.dataset.contrast = contrast.checked ? 'high' : 'normal';
+      save('contrast', root.dataset.contrast);
+    });
+    speech.addEventListener('change', () => {
+      save('speech', speech.checked);
+      if (!speech.checked) window.speechSynthesis?.cancel();
+    });
+  }
+
+  function initDashboard() {
+    subscribe(({ destination, position, route }) => {
+      $('#dash-destination').textContent = destination?.name ?? 'Not selected';
+      $('#dash-location').textContent = position
+        ? `Found at ${new Date(position.timestamp).toLocaleTimeString()}`
+        : 'Not requested';
+      $('#dash-route').textContent = route ? `${route.steps.length} steps ready` : 'None planned';
+    });
+  }
+
+  initSettings();
+  initDashboard();
+  initSearch();
+  initRoute();
+  initHazards();
+  initHazardReport();
+  initLocation();
+  initEmergency();
+  startRouter();
+  }
+  </script>
+</body>
+</html>
+
+</body></html>
